@@ -171,6 +171,20 @@ vector<int> nextGreaterElement(vector<int>& a) {
     return nge;
 }
 
+vector<int> nextGreaterElement2(vector<int>& a) {
+    int n = a.size();
+    vector<int> nge(n, -1);     // mảng kết quả, khởi tạo bằng -1
+    deque<int> dq;              // deque lưu chỉ số, duy trì giảm dần
+
+    for (int i = 0; i < n; i++) {       // duyệt từ trai sang phai
+        while (!dq.empty() && a[dq.back()] <= a[i])
+            nge[dq.pop_back()] = i;                   // cập nhật phần tử đầu deque, với NGE là nums[i] 
+            
+        dq.push_back(i);                     // thêm chỉ số i vào deque
+    }
+    return nge;
+}
+
 int main() {
     vector<int> a = {1, 3, -1, -3, 5, 3, 6, 7};
     auto res = slidingWindowMax(a, 3);
