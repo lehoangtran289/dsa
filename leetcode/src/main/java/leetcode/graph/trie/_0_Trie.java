@@ -1,6 +1,7 @@
 package leetcode.graph.trie;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class _0_Trie {
     public static int[] sumPrefixScores(String[] words) {
@@ -24,75 +25,70 @@ public class _0_Trie {
         return scores;
     }
 
-    public static void main(String[] args) {
+    static void main() {
         System.out.println(Arrays.toString(sumPrefixScores(new String[]{"abc", "ab", "bc", "b"})));
 
-//        Trie trie = new Trie();
-//        for (String s : Arrays.asList("and", "ant", "do", "geek", "dad", "ball")) {
-//            trie.insert(s);
-//        }
-//
-//        List<String> searchKeys = Arrays.asList("do", "gee", "bat");
-//        for (String s : searchKeys) {
-//            System.out.print("Key : " + s + " -> ");
-//            if (trie.search(s))
-//                System.out.println("Present");
-//            else
-//                System.out.println("Not Present");
-//        }
-//
-//        trie.display(trie.root, new char[100], 0);
+        Trie trie = new Trie();
+        for (String s : Arrays.asList("and", "ant", "do", "geek", "dad", "ball")) {
+            trie.insert(s);
+        }
+
+        List<String> searchKeys = Arrays.asList("do", "gee", "bat");
+        for (String s : searchKeys) {
+            System.out.print("Key : " + s + " -> ");
+            if (trie.search(s))
+                System.out.println("Present");
+            else
+                System.out.println("Not Present");
+        }
+
+        trie.display(trie.root, new char[100], 0);
     }
 
-    static class TrieNode {
-        TrieNode[] links = new TrieNode[26];
-        boolean isLeaf = false;
+    static class Node {
+        Node[] links = new Node[26];
+        boolean isLeaf;
     }
 
     static class Trie {
-        TrieNode root;
+        private final Node root;
 
         Trie() {
-            root = new TrieNode();
+            root = new Node();
         }
 
-        void insert(String key) {
-            TrieNode node = root;
-            for (char chr : key.toCharArray()) {
-                int index = chr - 'a';
-                if (node.links[index] == null) {
-                    node.links[index] = new TrieNode(); // If node for current character does not exist then make a new node
+        void insert(String word) {
+            Node curr = root;
+            for (char c : word.toCharArray()) {
+                int idx = c - 'a';
+                if (curr.links[idx] == null) {
+                    curr.links[idx] = new Node();
                 }
-                node = node.links[index]; // Move the curr pointer to the newly created node
+                curr = curr.links[idx];
             }
-            node.isLeaf = true;
+            curr.isLeaf = true;
         }
 
-        boolean search(String key) {
-            TrieNode node = root;
-
-            for (char chr : key.toCharArray()) {
-                int index = chr - 'a';
-
-                if (node.links[index] == null) return false;
-                node = node.links[index];
-            }
-            return node.isLeaf;
+        public boolean search(String word) {
+            Node result = findNode(word);
+            return result != null && result.isLeaf;
         }
 
-        boolean startsWith(String prefix) {
-            TrieNode node = root;
-
-            for (char chr : prefix.toCharArray()) {
-                int index = chr - 'a';
-
-                if (node.links[index] == null) return false;
-                node = node.links[index];
-            }
-            return true;
+        public boolean startsWith(String prefix) {
+            return findNode(prefix) != null;
         }
 
-        void display(TrieNode node, char[] str, int level) {
+        private Node findNode(String word) {
+            Node curr = root;
+            for (char c : word.toCharArray()) {
+                int idx = c - 'a';
+                if (curr.links[idx] == null) return null;
+                curr = curr.links[idx];
+            }
+            return curr;
+        }
+
+        void display(Node node, char[] str, int level) {
             if (node.isLeaf) {
                 str[level] = '\0';
                 System.out.println(new String(str, 0, level));
